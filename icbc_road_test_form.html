@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ICBC Road Test — Results (Practice)</title>
+<style>
+  :root {
+    --paper: #eceeef;
+    --paper-edge: #d7dadc;
+    --ink: #1c1f22;
+    --ink-soft: #4a4f54;
+    --rule: #9aa0a6;
+    --rule-light: #c7cbce;
+    --red: #c4291f;
+    --green: #1c7a3e;
+    --header-band: #d9dcde;
+    --box-bg: #ffffff;
+    --accent: #2c5f8a;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 24px 12px 60px;
+    background: #c9cdd0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    max-width: 880px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+    padding: 22px 26px 30px;
+  }
+
+  /* ===== Top bar ===== */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    background: var(--ink);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    padding: 7px 9px;
+    border-radius: 3px;
+    line-height: 1;
+  }
+  .brand h1 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .class-of-test { text-align: right; }
+  .class-digits {
+    display: flex;
+    gap: 6px;
+    font-size: 26px;
+    font-weight: 800;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .class-digits .digit {
+    width: 34px;
+    text-align: center;
+  }
+  .class-digits .digit.selected {
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .class-digits .digit.plain {
+    cursor: pointer;
+  }
+  .class-digits .digit.plain:hover,
+  .class-digits .digit.selected:hover {
+    background: #fff;
+  }
+  .class-of-test small {
+    display: block;
+    font-size: 9.5px;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* ===== Section headers ===== */
+  .section-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 18px 0 6px;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 3px;
+  }
+
+  /* ===== Exam info table ===== */
+  .exam-info {
+    border: 1px solid var(--rule);
+    background: var(--box-bg);
+  }
+  .exam-row {
+    display: grid;
+    border-bottom: 1px solid var(--rule-light);
+  }
+  .exam-row:last-child { border-bottom: none; }
+  .exam-row.row1 { grid-template-columns: 1.3fr 1.3fr 1.3fr 1.1fr; }
+  .exam-row.row2 { grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1.6fr; }
+  .exam-cell {
+    border-right: 1px solid var(--rule-light);
+    padding: 5px 7px 6px;
+    position: relative;
+  }
+  .exam-cell:last-child { border-right: none; }
+  .exam-cell label {
+    display: block;
+    font-size: 8.5px;
+    letter-spacing: 0.4px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .exam-cell input[type="text"],
+  .exam-cell input[type="date"] {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: var(--ink);
+    padding: 0;
+  }
+  .exam-cell input:focus { outline: none; background: #fbf6d9; }
+  .restriction-cell { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+  .chk-line { display: flex; align-items: flex-start; gap: 6px; font-size: 10px; line-height: 1.25; }
+  .chk-line .sub { font-size: 8px; color: var(--ink-soft); display:block; }
+
+  /* ===== Checkbox base ===== */
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    border: 1.6px solid var(--ink);
+    background: #fff;
+    flex: none;
+    display: inline-block;
+    position: relative;
+    cursor: pointer;
+    border-radius: 2px;
+    margin: 0;
+    top: 1px;
+  }
+  input[type="checkbox"]:checked {
+    background: var(--ink);
+  }
+  input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(40deg);
+  }
+  input[type="checkbox"]:focus-visible,
+  input[type="text"]:focus-visible,
+  input[type="date"]:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* ===== Test Result block ===== */
+  .result-block {
+    border: 2.5px solid var(--red);
+    background: #dfe1e3;
+    padding: 14px 16px 12px;
+  }
+  .result-top {
+    display: grid;
+    grid-template-columns: 110px 110px 1fr 190px;
+    gap: 14px;
+  }
+  .pf-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .pf-label { font-size: 11px; font-weight: 700; letter-spacing: 0.3px; }
+  .pf-box {
+    width: 56px;
+    height: 56px;
+    border: 2px solid var(--ink);
+    background: var(--box-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: box-shadow .15s;
+  }
+  .pf-box.active-pass { background: #e3f3e8; border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+  .pf-box.active-fail { background: #fbe6e4; border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+  .pf-box svg { width: 34px; height: 34px; display: none; }
+  .pf-box.active-pass svg.check { display: block; }
+  .pf-box.active-fail svg.cross { display: block; }
+  .pf-box svg.check path { stroke: var(--green); }
+  .pf-box svg.cross path { stroke: var(--red); }
+
+  .reason-col { font-size: 12px; }
+  .reason-title { font-weight: 700; margin-bottom: 6px; }
+  .reason-line {
+    display: grid;
+    grid-template-columns: 18px auto 1fr;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
+  }
+  .reason-line span.rlabel { white-space: nowrap; }
+  .reason-line input[type="text"] {
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    font-size: 12px;
+    font-family: inherit;
+    padding: 1px 2px;
+    width: 100%;
+  }
+  .reason-line input[type="text"]:focus { outline: none; background: #fbf6d9; }
+  .extra-lines { margin-top: 4px; }
+  .extra-lines .line {
+    border-bottom: 1px solid var(--rule);
+    height: 18px;
+    margin-bottom: 4px;
+  }
+  .extra-lines input[type="text"] {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    font-size: 12px;
+    font-family: inherit;
+    height: 18px;
+    margin-bottom: 4px;
+    padding: 0 2px;
+  }
+  .extra-lines input[type="text"]:focus { outline: none; background: #fbf6d9; }
+
+  .retest-col { font-size: 10px; }
+  .retest-title {
+    font-weight: 700;
+    text-align: center;
+    font-size: 9.5px;
+    letter-spacing: 0.3px;
+    margin-bottom: 5px;
+  }
+  .retest-table { width: 100%; border-collapse: collapse; }
+  .retest-table th, .retest-table td {
+    border: 1px solid #8b9094;
+    padding: 3px 5px;
+    font-size: 9.5px;
+    text-align: center;
+  }
+  .retest-table thead th { background: #6e7378; color: #fff; font-weight: 700; }
+  .retest-table tbody tr:nth-child(1) td:first-child { background: #c8a93f; color:#fff; font-weight:700;}
+  .retest-table tbody tr:nth-child(2) td:first-child { background: #9a9ea1; color:#fff; font-weight:700;}
+  .retest-table tbody tr:nth-child(3) td:first-child { background: #5b5f63; color:#fff; font-weight:700;}
+
+  .restrictions-row {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .restrictions-label { font-size: 10px; font-weight: 700; line-height: 1.2; }
+  .restrictions-label small { display:block; font-weight:400; color: var(--ink-soft); font-size: 8.5px; }
+  .restriction-lines input[type="text"] {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    font-size: 12px;
+    font-family: inherit;
+    height: 18px;
+    margin-bottom: 5px;
+    padding: 0 2px;
+  }
+  .restriction-lines input[type="text"]:focus { outline: none; background: #fbf6d9; }
+
+  .maneuvers-row {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 22px;
+    justify-content: space-between;
+  }
+  .maneuver { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+
+  /* ===== Skills feedback ===== */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0 22px;
+    margin-top: 8px;
+  }
+  .skills-col h3 {
+    font-size: 11px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: 0.3px;
+  }
+  .skills-col .extra-head { margin-top: 14px; }
+  .skill-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    margin-bottom: 6px;
+    line-height: 1.25;
+  }
+  .skills-note {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    font-style: italic;
+  }
+
+  .notes-area {
+    margin-top: 14px;
+  }
+  .notes-area label {
+    font-size: 12.5px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 5px;
+  }
+  textarea.notes {
+    width: 100%;
+    min-height: 80px;
+    border: 1px solid var(--rule);
+    background: repeating-linear-gradient(var(--box-bg), var(--box-bg) 22px, var(--rule-light) 23px);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 8px;
+    resize: vertical;
+    line-height: 23px;
+  }
+  textarea.notes:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ===== Defects ===== */
+  .defects-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 26px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .defects-row .skill-item { margin-bottom: 0; }
+  .other-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    margin-top: 10px;
+  }
+  .other-line input[type="text"] {
+    flex: 1;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    font-size: 12px;
+    font-family: inherit;
+    padding: 2px;
+  }
+  .other-line input[type="text"]:focus { outline: none; background: #fbf6d9; }
+
+  .ack-line {
+    font-size: 11.5px;
+    margin-top: 16px;
+    color: var(--ink-soft);
+  }
+
+  .sig-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+    margin-top: 30px;
+  }
+  .sig-box { border-bottom: 1px solid var(--ink); height: 26px; }
+  .sig-cap { font-size: 9.5px; text-align: center; margin-top: 4px; color: var(--ink-soft); letter-spacing: 0.4px; }
+
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 26px;
+    font-size: 9.5px;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Controls (not part of the paper form) ===== */
+  .toolbar {
+    max-width: 880px;
+    margin: 0 auto 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toolbar .title {
+    font-family: Arial, sans-serif;
+    color: #2b2f33;
+    font-size: 13px;
+  }
+  .toolbar .title strong { font-size: 15px; display:block; color:#15171a;}
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.tool-btn {
+    font-family: Arial, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 5px;
+    border: 1px solid #b6bbbf;
+    background: #fff;
+    color: #2b2f33;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button.tool-btn:hover { background: #f1f3f4; }
+  button.tool-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.tool-btn.primary:hover { background: #234d70; }
+  button.tool-btn.danger { color: var(--red); border-color: #e3b3af; }
+  button.tool-btn.danger:hover { background: #fbe9e7; }
+
+  .status-msg {
+    max-width: 880px;
+    margin: 0 auto 10px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: var(--green);
+    min-height: 16px;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar, .status-msg { display: none; }
+    .sheet { box-shadow: none; border: none; max-width: 100%; }
+  }
+
+  @media (max-width: 700px) {
+    .exam-row.row1, .exam-row.row2 { grid-template-columns: 1fr 1fr; }
+    .result-top { grid-template-columns: 1fr 1fr; }
+    .retest-col { grid-column: 1 / -1; }
+    .skills-grid { grid-template-columns: 1fr 1fr; }
+    .sig-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="title"><strong>ICBC Road Test — Practice Form</strong>For practice use only · not an official ICBC document</div>
+  <div class="btn-group">
+    <button class="tool-btn" id="loadBtn">Load saved</button>
+    <button class="tool-btn primary" id="saveBtn">Save</button>
+    <button class="tool-btn" id="printBtn">Print / PDF</button>
+    <button class="tool-btn danger" id="resetBtn">Clear form</button>
+  </div>
+</div>
+<div class="status-msg" id="statusMsg"></div>
+
+<div class="sheet">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">ICBC</div>
+      <h1>Road Test — Results</h1>
+    </div>
+    <div class="class-of-test">
+      <div class="class-digits" id="classDigits">
+        <span class="digit plain" data-val="5">5</span>
+        <span class="digit plain" data-val="6">6</span>
+        <span class="digit plain" data-val="7">7</span>
+        <span class="digit plain" data-val="8">8</span>
+      </div>
+      <small>CLASS OF TEST (tap a number)</small>
+    </div>
+  </div>
+
+  <!-- Exam Information -->
+  <div class="section-title">Exam Information</div>
+  <div class="exam-info">
+    <div class="exam-row row1">
+      <div class="exam-cell"><label>DL Number</label><input type="text" id="dlNumber"></div>
+      <div class="exam-cell"><label>Last Name</label><input type="text" id="lastName"></div>
+      <div class="exam-cell"><label>First Name</label><input type="text" id="firstName"></div>
+      <div class="exam-cell"><label>Signature</label><input type="text" id="examineeSig1" placeholder="(type name)"></div>
+    </div>
+    <div class="exam-row row2">
+      <div class="exam-cell"><label>Date</label><input type="date" id="examDate"></div>
+      <div class="exam-cell"><label>Route #</label><input type="text" id="routeNum"></div>
+      <div class="exam-cell"><label>Start Time</label><input type="text" id="startTime" placeholder="e.g. 10:30 AM"></div>
+      <div class="exam-cell"><label>Office #</label><input type="text" id="officeNum"></div>
+      <div class="exam-cell"><label>DE Initials</label><input type="text" id="deInitials"></div>
+      <div class="exam-cell restriction-cell">
+        <label>Plate # / Restrictions</label>
+        <input type="text" id="plateNum" placeholder="Plate #" style="margin-bottom:4px;">
+        <div class="chk-line"><input type="checkbox" id="restr13"><span>200cc or less add restriction 13</span></div>
+        <div class="chk-line"><input type="checkbox" id="restr51"><span>Clutchless MC restriction 51</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test Result -->
+  <div class="section-title">Test Result</div>
+  <div class="result-block">
+    <div class="result-top">
+
+      <div class="pf-col">
+        <div class="pf-box" id="passBox" role="button" aria-label="Pass" tabindex="0">
+          <svg class="check" viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="pf-label">PASS</div>
+      </div>
+
+      <div class="pf-col">
+        <div class="pf-box" id="failBox" role="button" aria-label="Fail" tabindex="0">
+          <svg class="cross" viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke-width="3" stroke-linecap="round"/></svg>
+        </div>
+        <div class="pf-label">FAIL</div>
+      </div>
+
+      <div class="reason-col">
+        <div class="reason-title">Reason:</div>
+        <div class="reason-line"><input type="checkbox" id="reasonSkills"><span class="rlabel">Skills</span><input type="text" id="reasonSkillsText" placeholder="details"></div>
+        <div class="reason-line"><input type="checkbox" id="reasonDA"><span class="rlabel">Dangerous Action (DA)</span><input type="text" id="reasonDAText" placeholder="details"></div>
+        <div class="reason-line"><input type="checkbox" id="reasonV"><span class="rlabel">Violation (V)</span><input type="text" id="reasonVText" placeholder="details"></div>
+        <div class="reason-line"><input type="checkbox" id="reasonOther"><span class="rlabel">Other</span><input type="text" id="reasonOtherText" placeholder="details"></div>
+        <div class="extra-lines">
+          <input type="text" id="reasonExtra1" placeholder="">
+          <input type="text" id="reasonExtra2" placeholder="">
+        </div>
+      </div>
+
+      <div class="retest-col">
+        <div class="retest-title">NEXT ROAD TEST NOT BEFORE</div>
+        <table class="retest-table">
+          <thead><tr><th>Attempt</th><th>Retest wait time</th></tr></thead>
+          <tbody>
+            <tr><td>1st</td><td>14 days</td></tr>
+            <tr><td>2nd</td><td>30 days</td></tr>
+            <tr><td>3rd+</td><td>60 days</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="restrictions-row">
+      <div class="restrictions-label">RESTRICTIONS<small>if applicable</small></div>
+      <div class="restriction-lines">
+        <input type="text" id="restrLine1">
+        <input type="text" id="restrLine2">
+      </div>
+    </div>
+
+    <div class="maneuvers-row">
+      <div class="maneuver"><input type="checkbox" id="manLeft"><span>Intersection Left</span></div>
+      <div class="maneuver"><input type="checkbox" id="manRight"><span>Intersection Right</span></div>
+      <div class="maneuver"><input type="checkbox" id="manThrough"><span>Intersection Through</span></div>
+      <div class="maneuver"><input type="checkbox" id="manGeneral"><span>General Drive</span></div>
+      <div class="maneuver"><input type="checkbox" id="manVehicle"><span>Vehicle Handling (class 7/8 only)</span></div>
+    </div>
+  </div>
+
+  <!-- Test Feedback -->
+  <div class="section-title">Test Feedback</div>
+  <div style="font-size:12.5px; font-weight:700; margin-bottom:4px;">Skills feedback — areas to improve:</div>
+
+  <div class="skills-grid">
+    <div class="skills-col">
+      <h3>A: OBSERVATION</h3>
+      <div class="skill-item"><input type="checkbox" id="A1"><span>A1 Shoulder check</span></div>
+      <div class="skill-item"><input type="checkbox" id="A2"><span>A2 Scan</span></div>
+      <div class="skill-item"><input type="checkbox" id="A3"><span>A3 Mirror check</span></div>
+      <div class="skill-item"><input type="checkbox" id="A4"><span>A4 360° check</span></div>
+      <div class="skill-item"><input type="checkbox" id="A5"><span>A5 Direction of travel</span></div>
+      <div class="skill-item"><input type="checkbox" id="A6"><span>A6 Backing</span></div>
+      <div class="skill-item"><input type="checkbox" id="A7"><span>A7 Hazard perception</span></div>
+      <div class="skill-item"><input type="checkbox" id="A8"><span>A8 Other</span></div>
+    </div>
+
+    <div class="skills-col">
+      <h3>B: SPACE MARGIN</h3>
+      <div class="skill-item"><input type="checkbox" id="B1"><span>B1 Lane position</span></div>
+      <div class="skill-item"><input type="checkbox" id="B2"><span>B2 Follow distance</span></div>
+      <div class="skill-item"><input type="checkbox" id="B3"><span>B3 Stops too close/far</span></div>
+      <div class="skill-item"><input type="checkbox" id="B4"><span>B4 Gap</span></div>
+      <div class="skill-item"><input type="checkbox" id="B5"><span>B5 Blocks x-walk</span></div>
+      <div class="skill-item"><input type="checkbox" id="B6"><span>B6 Turn position</span></div>
+      <div class="skill-item"><input type="checkbox" id="B7"><span>B7 Occupied x-walk</span></div>
+      <div class="skill-item"><input type="checkbox" id="B8"><span>B8 Manoeuvre location</span></div>
+      <div class="skill-item"><input type="checkbox" id="B9"><span>B9 Other</span></div>
+      <div class="skill-item"><input type="checkbox" id="B10"><span>B10 Stop position</span></div>
+      <div class="skill-item"><input type="checkbox" id="B11"><span>B11 Road position — P/lot</span></div>
+      <div class="skill-item"><input type="checkbox" id="B12"><span>B12 3-point turn/U-turn (MC)</span></div>
+      <div class="skill-item"><input type="checkbox" id="B13"><span>B13 Parking margins</span></div>
+      <div class="skill-item"><input type="checkbox" id="B14"><span>B14 Railroad x-ing (MC)</span></div>
+    </div>
+
+    <div class="skills-col">
+      <h3>C: SPEED</h3>
+      <div class="skill-item"><input type="checkbox" id="C1"><span>C1 Speed maintenance</span></div>
+      <div class="skill-item"><input type="checkbox" id="C2"><span>C2 Rolling stop</span></div>
+      <div class="skill-item"><input type="checkbox" id="C3"><span>C3 Amber light</span></div>
+      <div class="skill-item"><input type="checkbox" id="C4"><span>C4 Acceleration/Deceleration</span></div>
+      <div class="skill-item"><input type="checkbox" id="C5"><span>C5 Shifting</span></div>
+      <div class="skill-item"><input type="checkbox" id="C6"><span>C6 Rolling back</span></div>
+      <div class="skill-item"><input type="checkbox" id="C7"><span>C7 Other</span></div>
+      <div class="skill-item"><input type="checkbox" id="C8"><span>C8 Covers brakes</span></div>
+      <div class="skill-item"><input type="checkbox" id="C9"><span>C9 Parking brake</span></div>
+    </div>
+
+    <div class="skills-col">
+      <h3>D: STEERING</h3>
+      <div class="skill-item"><input type="checkbox" id="D1"><span>D1 General steering</span></div>
+      <div class="skill-item"><input type="checkbox" id="D2"><span>D2 Other</span></div>
+      <div class="skill-item"><input type="checkbox" id="D3"><span>D3 Steering wheel POS</span></div>
+      <div class="skill-item"><input type="checkbox" id="D4"><span>D4 Weight transfer (MC)</span></div>
+
+      <h3 class="extra-head">E: COMMUNICATION</h3>
+      <div class="skill-item"><input type="checkbox" id="E1"><span>E1 Signal</span></div>
+      <div class="skill-item"><input type="checkbox" id="E2"><span>E2 Timing</span></div>
+      <div class="skill-item"><input type="checkbox" id="E3"><span>E3 Cancel</span></div>
+      <div class="skill-item"><input type="checkbox" id="E4"><span>E4 Other</span></div>
+    </div>
+  </div>
+
+  <div class="skills-note">Full definitions and requirements of the skills you were tested on are listed on the back of the diagrams page.</div>
+
+  <div class="notes-area">
+    <label>Notes:</label>
+    <textarea class="notes" id="notes" rows="4"></textarea>
+  </div>
+
+  <!-- Road Test Vehicle Defects -->
+  <div class="section-title">Road Test Vehicle Defects</div>
+  <div class="defects-row">
+    <div class="skill-item"><input type="checkbox" id="defWindshield"><span>Cracked windshield</span></div>
+    <div class="skill-item"><input type="checkbox" id="defPlate"><span>Missing front licence plate</span></div>
+    <div class="skill-item"><input type="checkbox" id="defTint"><span>Excessive window tinting</span></div>
+  </div>
+  <div class="other-line">
+    <input type="checkbox" id="defOther">
+    <span>Other</span>
+    <input type="text" id="defOtherText">
+  </div>
+
+  <div class="ack-line">I understand that I could receive a violation ticket for operating my vehicle in this condition.</div>
+
+  <div class="sig-row">
+    <div>
+      <div class="sig-box"></div>
+      <div class="sig-cap">SIGNATURE OF EXAMINEE</div>
+    </div>
+    <div>
+      <div class="sig-box"></div>
+      <div class="sig-cap">DATE</div>
+    </div>
+  </div>
+
+  <div class="footer-row">
+    <span>MV2959 (072023) — Practice replica</span>
+    <span>GIVE TO CUSTOMER</span>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'icbc_practice_form_v1';
+
+  function getAllFieldIds() {
+    const ids = [];
+    document.querySelectorAll('input[id], textarea[id]').forEach(el => ids.push(el.id));
+    return ids;
+  }
+
+  function collectState() {
+    const state = { fields: {}, classOfTest: null, passFail: null };
+    getAllFieldIds().forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === 'checkbox') {
+        state.fields[id] = el.checked;
+      } else {
+        state.fields[id] = el.value;
+      }
+    });
+    state.classOfTest = document.querySelector('.digit.selected') ?
+      document.querySelector('.digit.selected').dataset.val : null;
+    if (document.getElementById('passBox').classList.contains('active-pass')) state.passFail = 'pass';
+    if (document.getElementById('failBox').classList.contains('active-fail')) state.passFail = 'fail';
+    return state;
+  }
+
+  function applyState(state) {
+    if (!state) return;
+    Object.keys(state.fields || {}).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === 'checkbox') {
+        el.checked = !!state.fields[id];
+      } else {
+        el.value = state.fields[id];
+      }
+    });
+    document.querySelectorAll('.digit').forEach(d => d.classList.remove('selected'));
+    if (state.classOfTest) {
+      const d = document.querySelector('.digit[data-val="' + state.classOfTest + '"]');
+      if (d) d.classList.add('selected');
+    }
+    setPassFail(state.passFail || null);
+  }
+
+  function setPassFail(which) {
+    const passBox = document.getElementById('passBox');
+    const failBox = document.getElementById('failBox');
+    passBox.classList.remove('active-pass');
+    failBox.classList.remove('active-fail');
+    if (which === 'pass') passBox.classList.add('active-pass');
+    if (which === 'fail') failBox.classList.add('active-fail');
+  }
+
+  // Class of test digit selection (single-select toggle)
+  document.querySelectorAll('.digit').forEach(d => {
+    d.addEventListener('click', () => {
+      const already = d.classList.contains('selected');
+      document.querySelectorAll('.digit').forEach(x => x.classList.remove('selected'));
+      if (!already) d.classList.add('selected');
+    });
+  });
+
+  // Pass / Fail toggle (mutually exclusive)
+  const passBox = document.getElementById('passBox');
+  const failBox = document.getElementById('failBox');
+  passBox.addEventListener('click', () => {
+    setPassFail(passBox.classList.contains('active-pass') ? null : 'pass');
+  });
+  failBox.addEventListener('click', () => {
+    setPassFail(failBox.classList.contains('active-fail') ? null : 'fail');
+  });
+  [passBox, failBox].forEach(box => {
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); }
+    });
+  });
+
+  function showStatus(msg) {
+    const el = document.getElementById('statusMsg');
+    el.textContent = msg;
+    setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 2500);
+  }
+
+  document.getElementById('saveBtn').addEventListener('click', async () => {
+    const state = collectState();
+    try {
+      const result = await window.storage.set('form-state', JSON.stringify(state), false);
+      if (result) {
+        showStatus('Saved.');
+      } else {
+        showStatus('Could not save — storage unavailable.');
+      }
+    } catch (e) {
+      showStatus('Could not save — storage unavailable.');
+    }
+  });
+
+  document.getElementById('loadBtn').addEventListener('click', async () => {
+    try {
+      const result = await window.storage.get('form-state', false);
+      if (result && result.value) {
+        applyState(JSON.parse(result.value));
+        showStatus('Loaded saved form.');
+      } else {
+        showStatus('No saved form found.');
+      }
+    } catch (e) {
+      showStatus('No saved form found.');
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('Clear all fields on this form? This cannot be undone.')) return;
+    getAllFieldIds().forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = false;
+      else el.value = '';
+    });
+    document.querySelectorAll('.digit').forEach(d => d.classList.remove('selected'));
+    setPassFail(null);
+    showStatus('Form cleared.');
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    window.print();
+  });
+
+  // Try to load any previously saved state automatically on open
+  (async () => {
+    try {
+      const result = await window.storage.get('form-state', false);
+      if (result && result.value) {
+        applyState(JSON.parse(result.value));
+      }
+    } catch (e) {
+      // no saved state yet — fine
+    }
+  })();
+})();
+</script>
+
+</body>
+</html>
