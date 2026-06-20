@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>ICBC Road Test — Mobile (Practice)</title>
+<style>
+  :root {
+    --bg: #f4f5f6;
+    --card: #ffffff;
+    --ink: #1c1f22;
+    --ink-soft: #6b7176;
+    --rule: #e1e4e6;
+    --red: #c4291f;
+    --red-bg: #fdeceb;
+    --green: #1c7a3e;
+    --green-bg: #e9f6ee;
+    --accent: #2c5f8a;
+    --accent-bg: #eaf1f7;
+    --amber: #b9790a;
+    --amber-bg: #fdf3e3;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  body { padding-bottom: 90px; }
+
+  /* ===== Sticky header ===== */
+  .appbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .appbar .left { display: flex; align-items: center; gap: 9px; }
+  .appbar .logo {
+    background: #fff;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    padding: 4px 6px;
+    border-radius: 3px;
+  }
+  .appbar h1 { font-size: 14px; margin: 0; font-weight: 700; }
+  .appbar .sub { font-size: 9.5px; color: #c8ccce; margin-top: 1px; }
+  .menu-btn {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== Result strip (always visible summary) ===== */
+  .result-strip {
+    position: sticky;
+    top: 53px;
+    z-index: 29;
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #fff;
+    border-bottom: 1px solid var(--rule);
+  }
+  .strip-btn {
+    flex: 1;
+    border: 1.5px solid var(--rule);
+    background: #fff;
+    border-radius: 10px;
+    padding: 9px 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .strip-btn.pass.active { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .strip-btn.fail.active { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+
+  /* ===== Layout ===== */
+  .wrap { padding: 12px; max-width: 560px; margin: 0 auto; }
+
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px solid var(--rule);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-head h2 {
+    font-size: 14.5px;
+    margin: 0;
+    font-weight: 700;
+  }
+  .card-head .count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--accent-bg);
+    color: var(--accent);
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-left: 8px;
+  }
+  .card-head .chev {
+    width: 18px; height: 18px;
+    transition: transform .2s;
+    flex: none;
+    color: var(--ink-soft);
+  }
+  .card.open .chev { transform: rotate(180deg); }
+  .card-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+  }
+  .card.open .card-body { display: block; }
+
+  /* ===== Form fields ===== */
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .field input[type="text"],
+  .field input[type="date"],
+  .field select {
+    width: 100%;
+    border: 1.5px solid var(--rule);
+    border-radius: 9px;
+    padding: 11px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fafbfb;
+    color: var(--ink);
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+  .field-row { display: flex; gap: 10px; }
+  .field-row .field { flex: 1; }
+
+  /* ===== Class of test chips ===== */
+  .chip-row { display: flex; gap: 8px; }
+  .chip {
+    flex: 1;
+    text-align: center;
+    padding: 11px 0;
+    border: 1.5px solid var(--rule);
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink-soft);
+    background: #fafbfb;
+  }
+  .chip.selected { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  /* ===== Toggle pills (checkbox replacements) ===== */
+  .pill-list { display: flex; flex-direction: column; gap: 8px; }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border: 1.5px solid var(--rule);
+    border-radius: 10px;
+    background: #fafbfb;
+    font-size: 14px;
+  }
+  .pill.checked { background: var(--accent-bg); border-color: var(--accent); }
+  .pill .box {
+    width: 21px; height: 21px;
+    border-radius: 6px;
+    border: 1.6px solid var(--rule-light, #c7cbce);
+    background: #fff;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pill.checked .box { background: var(--accent); border-color: var(--accent); }
+  .pill .box svg { width: 13px; height: 13px; display: none; }
+  .pill.checked .box svg { display: block; }
+  .pill .box svg path { stroke: #fff; }
+  .pill .txt { flex: 1; }
+  .pill .code { font-weight: 700; color: var(--ink-soft); font-size: 12px; margin-right: 2px; }
+
+  .pill input[type="text"].inline-detail {
+    border: none;
+    border-bottom: 1.5px solid var(--accent);
+    background: transparent;
+    font-size: 13.5px;
+    font-family: inherit;
+    padding: 4px 2px;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .detail-wrap { flex-basis: 100%; }
+  .pill.with-detail { flex-wrap: wrap; }
+
+  /* grid of small skill pills for skills feedback (2 columns, compact) */
+  .skill-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .skill-pill {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 9px 8px;
+    border: 1.5px solid var(--rule);
+    border-radius: 9px;
+    background: #fafbfb;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .skill-pill.checked { background: var(--accent-bg); border-color: var(--accent); }
+  .skill-pill .box {
+    width: 17px; height: 17px;
+    border-radius: 5px;
+    border: 1.6px solid #c7cbce;
+    background: #fff;
+    flex: none;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .skill-pill.checked .box { background: var(--accent); border-color: var(--accent); }
+  .skill-pill .box svg { width: 10px; height: 10px; display: none; }
+  .skill-pill.checked .box svg { display: block; }
+  .skill-pill .box svg path { stroke: #fff; }
+
+  .subgroup-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 14px 0 8px;
+    letter-spacing: 0.3px;
+  }
+  .subgroup-title:first-child { margin-top: 0; }
+
+  textarea.notes {
+    width: 100%;
+    min-height: 90px;
+    border: 1.5px solid var(--rule);
+    border-radius: 9px;
+    background: #fafbfb;
+    font-family: inherit;
+    font-size: 14.5px;
+    padding: 11px 12px;
+    resize: vertical;
+  }
+  textarea.notes:focus { outline: none; border-color: var(--accent); background: #fff; }
+
+  .helper-text {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  .ack-box {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    background: var(--amber-bg);
+    border: 1px solid #f0dba6;
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    line-height: 1.4;
+  }
+
+  /* ===== Retest reference ===== */
+  .retest-mini {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .retest-chip {
+    flex: 1;
+    text-align: center;
+    border-radius: 9px;
+    padding: 9px 4px;
+    font-size: 11px;
+    border: 1px solid var(--rule);
+    background: #fafbfb;
+  }
+  .retest-chip b { display: block; font-size: 13px; margin-bottom: 2px; }
+
+  /* ===== Bottom action bar ===== */
+  .bottombar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1px solid var(--rule);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    gap: 8px;
+    z-index: 40;
+  }
+  .bb-btn {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+  }
+  .bb-btn.save { background: var(--accent); color: #fff; }
+  .bb-btn.more { background: #f0f1f2; color: var(--ink); }
+
+  /* ===== Slide-up sheet for extra actions ===== */
+  .sheet-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 50;
+    display: none;
+  }
+  .sheet-overlay.open { display: block; }
+  .action-sheet {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: #fff;
+    border-radius: 16px 16px 0 0;
+    padding: 8px 14px calc(18px + env(safe-area-inset-bottom));
+    z-index: 51;
+    transform: translateY(100%);
+    transition: transform .22s ease;
+  }
+  .action-sheet.open { transform: translateY(0); }
+  .sheet-handle {
+    width: 36px; height: 4px;
+    background: var(--rule);
+    border-radius: 99px;
+    margin: 8px auto 14px;
+  }
+  .action-sheet button {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-top: 1px solid var(--rule);
+    padding: 14px 4px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .action-sheet button:first-of-type { border-top: none; }
+  .action-sheet button.danger { color: var(--red); }
+  .action-sheet .ico {
+    width: 20px; text-align: center; color: var(--ink-soft);
+  }
+
+  .status-toast {
+    position: fixed;
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    font-size: 12.5px;
+    padding: 9px 16px;
+    border-radius: 99px;
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .status-toast.show { opacity: 1; }
+
+  .desktop-note {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 12px 4px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <div class="left">
+    <div class="logo">ICBC</div>
+    <div>
+      <h1>Road Test Results</h1>
+      <div class="sub">Practice form · not official</div>
+    </div>
+  </div>
+  <button class="menu-btn" id="menuBtn" aria-label="More actions">⋮</button>
+</div>
+
+<div class="result-strip">
+  <div class="strip-btn pass" id="passBtn">PASS</div>
+  <div class="strip-btn fail" id="failBtn">FAIL</div>
+</div>
+
+<div class="wrap">
+
+  <!-- Exam Information -->
+  <div class="card open" data-card="exam">
+    <div class="card-head">
+      <h2>Exam Information</h2>
+      <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label>Class of test</label>
+        <div class="chip-row" id="classDigits">
+          <div class="chip" data-val="5">5</div>
+          <div class="chip" data-val="6">6</div>
+          <div class="chip" data-val="7">7</div>
+          <div class="chip" data-val="8">8</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Last name</label><input type="text" id="lastName"></div>
+        <div class="field"><label>First name</label><input type="text" id="firstName"></div>
+      </div>
+      <div class="field"><label>DL number</label><input type="text" id="dlNumber" inputmode="numeric"></div>
+      <div class="field-row">
+        <div class="field"><label>Date</label><input type="date" id="examDate"></div>
+        <div class="field"><label>Start time</label><input type="text" id="startTime" placeholder="10:30 AM"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Route #</label><input type="text" id="routeNum"></div>
+        <div class="field"><label>Office #</label><input type="text" id="officeNum"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>DE initials</label><input type="text" id="deInitials"></div>
+        <div class="field"><label>Plate #</label><input type="text" id="plateNum"></div>
+      </div>
+      <div class="field"><label>Signature (typed)</label><input type="text" id="examineeSig1" placeholder="Examinee name"></div>
+
+      <div class="pill-list" style="margin-top:4px;">
+        <label class="pill" id="pillRestr13">
+          <span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="txt">200cc or less — add restriction 13</span>
+          <input type="checkbox" id="restr13" style="display:none;">
+        </label>
+        <label class="pill" id="pillRestr51">
+          <span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="txt">Clutchless MC — restriction 51</span>
+          <input type="checkbox" id="restr51" style="display:none;">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test Result -->
+  <div class="card" data-card="result">
+    <div class="card-head">
+      <h2>Test Result <span class="count-pill" id="resultPill">—</span></h2>
+      <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label>Reason (if fail)</label>
+        <div class="pill-list" id="reasonList">
+          <label class="pill with-detail" data-pill="reasonSkills">
+            <span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="txt">Skills</span>
+            <input type="checkbox" id="reasonSkills" style="display:none;">
+            <div class="detail-wrap"><input type="text" class="inline-detail" id="reasonSkillsText" placeholder="Add detail…"></div>
+          </label>
+          <label class="pill with-detail" data-pill="reasonDA">
+            <span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="txt">Dangerous Action (DA)</span>
+            <input type="checkbox" id="reasonDA" style="display:none;">
+            <div class="detail-wrap"><input type="text" class="inline-detail" id="reasonDAText" placeholder="Add detail…"></div>
+          </label>
+          <label class="pill with-detail" data-pill="reasonV">
+            <span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="txt">Violation (V)</span>
+            <input type="checkbox" id="reasonV" style="display:none;">
+            <div class="detail-wrap"><input type="text" class="inline-detail" id="reasonVText" placeholder="Add detail…"></div>
+          </label>
+          <label class="pill with-detail" data-pill="reasonOther">
+            <span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="txt">Other</span>
+            <input type="checkbox" id="reasonOther" style="display:none;">
+            <div class="detail-wrap"><input type="text" class="inline-detail" id="reasonOtherText" placeholder="Add detail…"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Restrictions (if applicable)</label>
+        <input type="text" id="restrLine1" placeholder="Line 1" style="margin-bottom:8px;">
+        <input type="text" id="restrLine2" placeholder="Line 2">
+      </div>
+
+      <div class="field">
+        <label>Manoeuvres tested</label>
+        <div class="pill-list">
+          <label class="pill" data-pill="manLeft"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt">Intersection Left</span><input type="checkbox" id="manLeft" style="display:none;"></label>
+          <label class="pill" data-pill="manRight"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt">Intersection Right</span><input type="checkbox" id="manRight" style="display:none;"></label>
+          <label class="pill" data-pill="manThrough"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt">Intersection Through</span><input type="checkbox" id="manThrough" style="display:none;"></label>
+          <label class="pill" data-pill="manGeneral"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt">General Drive</span><input type="checkbox" id="manGeneral" style="display:none;"></label>
+          <label class="pill" data-pill="manVehicle"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt">Vehicle Handling (class 7/8 only)</span><input type="checkbox" id="manVehicle" style="display:none;"></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Next road test not before</label>
+        <div class="retest-mini">
+          <div class="retest-chip"><b>1st</b>14 days</div>
+          <div class="retest-chip"><b>2nd</b>30 days</div>
+          <div class="retest-chip"><b>3rd+</b>60 days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills Feedback -->
+  <div class="card" data-card="skills">
+    <div class="card-head">
+      <h2>Skills Feedback <span class="count-pill" id="skillsPill">0</span></h2>
+      <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="helper-text" style="margin-top:0;margin-bottom:12px;">Tap any skill the candidate needs to improve. Full definitions are on the back of the diagrams page.</div>
+
+      <div class="subgroup-title">A · Observation</div>
+      <div class="skill-grid" id="groupA"></div>
+
+      <div class="subgroup-title">B · Space margin</div>
+      <div class="skill-grid" id="groupB"></div>
+
+      <div class="subgroup-title">C · Speed</div>
+      <div class="skill-grid" id="groupC"></div>
+
+      <div class="subgroup-title">D · Steering</div>
+      <div class="skill-grid" id="groupD"></div>
+
+      <div class="subgroup-title">E · Communication</div>
+      <div class="skill-grid" id="groupE"></div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="card" data-card="notes">
+    <div class="card-head">
+      <h2>Notes</h2>
+      <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <textarea class="notes" id="notes" placeholder="Freeform observations…"></textarea>
+    </div>
+  </div>
+
+  <!-- Vehicle Defects -->
+  <div class="card" data-card="defects">
+    <div class="card-head">
+      <h2>Vehicle Defects <span class="count-pill" id="defectsPill">0</span></h2>
+      <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="card-body">
+      <div class="pill-list">
+        <label class="pill" data-pill="defWindshield"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt">Cracked windshield</span><input type="checkbox" id="defWindshield" style="display:none;"></label>
+        <label class="pill" data-pill="defPlate"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt">Missing front licence plate</span><input type="checkbox" id="defPlate" style="display:none;"></label>
+        <label class="pill" data-pill="defTint"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt">Excessive window tinting</span><input type="checkbox" id="defTint" style="display:none;"></label>
+        <label class="pill with-detail" data-pill="defOther">
+          <span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="txt">Other</span>
+          <input type="checkbox" id="defOther" style="display:none;">
+          <div class="detail-wrap"><input type="text" class="inline-detail" id="defOtherText" placeholder="Describe…"></div>
+        </label>
+      </div>
+      <div class="ack-box">I understand that I could receive a violation ticket for operating my vehicle in this condition.</div>
+    </div>
+  </div>
+
+  <div class="desktop-note">Single-file practice tool · data is saved on this device only</div>
+</div>
+
+<div class="bottombar">
+  <button class="bb-btn save" id="saveBtn">Save result</button>
+  <button class="bb-btn more" id="loadBtn">Load saved</button>
+</div>
+
+<div class="status-toast" id="statusToast"></div>
+
+<div class="sheet-overlay" id="sheetOverlay"></div>
+<div class="action-sheet" id="actionSheet">
+  <div class="sheet-handle"></div>
+  <button id="sheetPrint"><span class="ico">⎙</span> Print / Save as PDF</button>
+  <button id="sheetExpand"><span class="ico">▣</span> Expand all sections</button>
+  <button id="sheetCollapse"><span class="ico">▢</span> Collapse all sections</button>
+  <button class="danger" id="sheetReset"><span class="ico">✕</span> Clear form</button>
+</div>
+
+<script>
+(function() {
+  const skillDefs = {
+    groupA: [['A1','Shoulder check'],['A2','Scan'],['A3','Mirror check'],['A4','360° check'],['A5','Direction of travel'],['A6','Backing'],['A7','Hazard perception'],['A8','Other']],
+    groupB: [['B1','Lane position'],['B2','Follow distance'],['B3','Stops too close/far'],['B4','Gap'],['B5','Blocks x-walk'],['B6','Turn position'],['B7','Occupied x-walk'],['B8','Manoeuvre location'],['B9','Other'],['B10','Stop position'],['B11','Road position — P/lot'],['B12','3-point/U-turn (MC)'],['B13','Parking margins'],['B14','Railroad x-ing (MC)']],
+    groupC: [['C1','Speed maintenance'],['C2','Rolling stop'],['C3','Amber light'],['C4','Accel/Decel'],['C5','Shifting'],['C6','Rolling back'],['C7','Other'],['C8','Covers brakes'],['C9','Parking brake']],
+    groupD: [['D1','General steering'],['D2','Other'],['D3','Steering wheel POS'],['D4','Weight transfer (MC)']],
+    groupE: [['E1','Signal'],['E2','Timing'],['E3','Cancel'],['E4','Other']]
+  };
+
+  // Build skill grids
+  Object.keys(skillDefs).forEach(groupId => {
+    const container = document.getElementById(groupId);
+    skillDefs[groupId].forEach(([code, label]) => {
+      const el = document.createElement('label');
+      el.className = 'skill-pill';
+      el.dataset.pill = code;
+      el.innerHTML =
+        '<span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<span><span style="font-weight:700;">' + code + '</span> ' + label + '</span>' +
+        '<input type="checkbox" id="' + code + '" style="display:none;">';
+      container.appendChild(el);
+    });
+  });
+
+  function getAllFieldIds() {
+    const ids = [];
+    document.querySelectorAll('input[id], textarea[id]').forEach(el => ids.push(el.id));
+    return ids;
+  }
+
+  function updatePillVisual(pillEl) {
+    const cb = pillEl.querySelector('input[type="checkbox"]');
+    if (!cb) return;
+    pillEl.classList.toggle('checked', cb.checked);
+  }
+
+  function bindPill(pillEl) {
+    pillEl.addEventListener('click', (e) => {
+      if (e.target.classList.contains('inline-detail')) return; // let text input work normally
+      const cb = pillEl.querySelector('input[type="checkbox"]');
+      if (!cb) return;
+      cb.checked = !cb.checked;
+      updatePillVisual(pillEl);
+      updateCounts();
+      updateResultPill();
+    });
+  }
+
+  document.querySelectorAll('.pill, .skill-pill').forEach(bindPill);
+
+  function updateCounts() {
+    const skillIds = [];
+    Object.keys(skillDefs).forEach(g => skillDefs[g].forEach(([code]) => skillIds.push(code)));
+    const skillsChecked = skillIds.filter(id => document.getElementById(id) && document.getElementById(id).checked).length;
+    document.getElementById('skillsPill').textContent = skillsChecked;
+
+    const defectIds = ['defWindshield','defPlate','defTint','defOther'];
+    const defChecked = defectIds.filter(id => document.getElementById(id) && document.getElementById(id).checked).length;
+    document.getElementById('defectsPill').textContent = defChecked;
+  }
+
+  function updateResultPill() {
+    const pill = document.getElementById('resultPill');
+    if (passBtn.classList.contains('active')) { pill.textContent = 'PASS'; pill.style.color = 'var(--green)'; pill.style.background = 'var(--green-bg)'; }
+    else if (failBtn.classList.contains('active')) { pill.textContent = 'FAIL'; pill.style.color = 'var(--red)'; pill.style.background = 'var(--red-bg)'; }
+    else { pill.textContent = '—'; pill.style.color = 'var(--accent)'; pill.style.background = 'var(--accent-bg)'; }
+  }
+
+  // Class of test chips (single select)
+  document.querySelectorAll('#classDigits .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const already = chip.classList.contains('selected');
+      document.querySelectorAll('#classDigits .chip').forEach(c => c.classList.remove('selected'));
+      if (!already) chip.classList.add('selected');
+    });
+  });
+
+  // Pass / Fail strip
+  const passBtn = document.getElementById('passBtn');
+  const failBtn = document.getElementById('failBtn');
+  function setPassFail(which) {
+    passBtn.classList.remove('active');
+    failBtn.classList.remove('active');
+    if (which === 'pass') passBtn.classList.add('active');
+    if (which === 'fail') failBtn.classList.add('active');
+    updateResultPill();
+  }
+  passBtn.addEventListener('click', () => setPassFail(passBtn.classList.contains('active') ? null : 'pass'));
+  failBtn.addEventListener('click', () => setPassFail(failBtn.classList.contains('active') ? null : 'fail'));
+
+  // Card expand/collapse
+  document.querySelectorAll('.card-head').forEach(head => {
+    head.addEventListener('click', () => {
+      head.closest('.card').classList.toggle('open');
+    });
+  });
+
+  // Action sheet (⋮ menu)
+  const overlay = document.getElementById('sheetOverlay');
+  const sheet = document.getElementById('actionSheet');
+  function openSheet() { overlay.classList.add('open'); sheet.classList.add('open'); }
+  function closeSheet() { overlay.classList.remove('open'); sheet.classList.remove('open'); }
+  document.getElementById('menuBtn').addEventListener('click', openSheet);
+  overlay.addEventListener('click', closeSheet);
+
+  document.getElementById('sheetPrint').addEventListener('click', () => { closeSheet(); window.print(); });
+  document.getElementById('sheetExpand').addEventListener('click', () => {
+    document.querySelectorAll('.card').forEach(c => c.classList.add('open'));
+    closeSheet();
+  });
+  document.getElementById('sheetCollapse').addEventListener('click', () => {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('open'));
+    closeSheet();
+  });
+  document.getElementById('sheetReset').addEventListener('click', () => {
+    closeSheet();
+    if (!confirm('Clear all fields on this form? This cannot be undone.')) return;
+    getAllFieldIds().forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = false;
+      else el.value = '';
+    });
+    document.querySelectorAll('.pill, .skill-pill').forEach(updatePillVisual);
+    document.querySelectorAll('#classDigits .chip').forEach(c => c.classList.remove('selected'));
+    setPassFail(null);
+    updateCounts();
+    showStatus('Form cleared');
+  });
+
+  function showStatus(msg) {
+    const el = document.getElementById('statusToast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function collectState() {
+    const state = { fields: {}, classOfTest: null, passFail: null };
+    getAllFieldIds().forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      state.fields[id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    const selChip = document.querySelector('#classDigits .chip.selected');
+    state.classOfTest = selChip ? selChip.dataset.val : null;
+    if (passBtn.classList.contains('active')) state.passFail = 'pass';
+    if (failBtn.classList.contains('active')) state.passFail = 'fail';
+    return state;
+  }
+
+  function applyState(state) {
+    if (!state) return;
+    Object.keys(state.fields || {}).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = !!state.fields[id];
+      else el.value = state.fields[id];
+    });
+    document.querySelectorAll('.pill, .skill-pill').forEach(updatePillVisual);
+    document.querySelectorAll('#classDigits .chip').forEach(c => c.classList.remove('selected'));
+    if (state.classOfTest) {
+      const chip = document.querySelector('#classDigits .chip[data-val="' + state.classOfTest + '"]');
+      if (chip) chip.classList.add('selected');
+    }
+    setPassFail(state.passFail || null);
+    updateCounts();
+  }
+
+  document.getElementById('saveBtn').addEventListener('click', async () => {
+    const state = collectState();
+    try {
+      const result = await window.storage.set('form-state-mobile', JSON.stringify(state), false);
+      showStatus(result ? 'Saved' : 'Save failed');
+    } catch (e) {
+      showStatus('Save failed');
+    }
+  });
+
+  document.getElementById('loadBtn').addEventListener('click', async () => {
+    try {
+      const result = await window.storage.get('form-state-mobile', false);
+      if (result && result.value) {
+        applyState(JSON.parse(result.value));
+        showStatus('Loaded saved form');
+      } else {
+        showStatus('No saved form found');
+      }
+    } catch (e) {
+      showStatus('No saved form found');
+    }
+  });
+
+  // Auto-load on open
+  (async () => {
+    try {
+      const result = await window.storage.get('form-state-mobile', false);
+      if (result && result.value) applyState(JSON.parse(result.value));
+    } catch (e) { /* nothing saved yet */ }
+    updateCounts();
+  })();
+})();
+</script>
+
+</body>
+</html>
